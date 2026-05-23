@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const ctrl = require('../controllers/page.controller');
+const { authenticate } = require('../middlewares/auth.middleware');
 
 /**
  * @swagger
@@ -13,8 +14,10 @@ const ctrl = require('../controllers/page.controller');
  * @swagger
  * /api/page/{pageId}:
  *   get:
- *     summary: Lấy thông tin Page
+ *     summary: Lấy thông tin Page (Yêu cầu login)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: pageId
@@ -25,15 +28,19 @@ const ctrl = require('../controllers/page.controller');
  *     responses:
  *       200:
  *         description: Thành công
+ *       401:
+ *         description: Chưa xác thực
  */
-router.get('/:pageId', ctrl.getPage);
+router.get('/:pageId', authenticate(), ctrl.getPage);
 
 /**
  * @swagger
  * /api/page/{pageId}/posts:
  *   get:
- *     summary: Lấy danh sách bài đăng
+ *     summary: Lấy danh sách bài đăng (Yêu cầu login)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: pageId
@@ -44,15 +51,19 @@ router.get('/:pageId', ctrl.getPage);
  *     responses:
  *       200:
  *         description: Thành công
+ *       401:
+ *         description: Chưa xác thực
  */
-router.get('/:pageId/posts', ctrl.getPosts);
+router.get('/:pageId/posts', authenticate(), ctrl.getPosts);
 
 /**
  * @swagger
  * /api/page/{pageId}/posts:
  *   post:
- *     summary: Tạo bài đăng mới
+ *     summary: Tạo bài đăng mới (Chỉ dành cho Admin)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: pageId
@@ -73,15 +84,21 @@ router.get('/:pageId/posts', ctrl.getPosts);
  *     responses:
  *       201:
  *         description: Tạo thành công
+ *       401:
+ *         description: Chưa xác thực
+ *       403:
+ *         description: Không có quyền (Yêu cầu admin)
  */
-router.post('/:pageId/posts', ctrl.createPost);
+router.post('/:pageId/posts', authenticate('admin'), ctrl.createPost);
 
 /**
  * @swagger
  * /api/page/post/{postId}:
  *   delete:
- *     summary: Xóa bài đăng
+ *     summary: Xóa bài đăng (Chỉ dành cho Admin)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: postId
@@ -91,15 +108,21 @@ router.post('/:pageId/posts', ctrl.createPost);
  *     responses:
  *       200:
  *         description: Xóa thành công
+ *       401:
+ *         description: Chưa xác thực
+ *       403:
+ *         description: Không có quyền (Yêu cầu admin)
  */
-router.delete('/post/:postId', ctrl.deletePost);
+router.delete('/post/:postId', authenticate('admin'), ctrl.deletePost);
 
 /**
  * @swagger
  * /api/page/{pageId}/insights:
  *   get:
- *     summary: Lấy insights của Page
+ *     summary: Lấy insights của Page (Yêu cầu login)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: pageId
@@ -110,15 +133,19 @@ router.delete('/post/:postId', ctrl.deletePost);
  *     responses:
  *       200:
  *         description: Thành công
+ *       401:
+ *         description: Chưa xác thực
  */
-router.get('/:pageId/insights', ctrl.getInsights);
+router.get('/:pageId/insights', authenticate(), ctrl.getInsights);
 
 /**
  * @swagger
  * /api/page/post/{postId}/comments:
  *   get:
- *     summary: Lấy comments của bài đăng
+ *     summary: Lấy comments của bài đăng (Yêu cầu login)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: postId
@@ -128,15 +155,19 @@ router.get('/:pageId/insights', ctrl.getInsights);
  *     responses:
  *       200:
  *         description: Thành công
+ *       401:
+ *         description: Chưa xác thực
  */
-router.get('/post/:postId/comments', ctrl.getComments);
+router.get('/post/:postId/comments', authenticate(), ctrl.getComments);
 
 /**
  * @swagger
  * /api/page/post/{postId}/likes:
  *   get:
- *     summary: Lấy likes của bài đăng
+ *     summary: Lấy likes của bài đăng (Yêu cầu login)
  *     tags: [Page API]
+ *     security:
+ *       - BearerAuth: []
  *     parameters:
  *       - in: path
  *         name: postId
@@ -146,7 +177,9 @@ router.get('/post/:postId/comments', ctrl.getComments);
  *     responses:
  *       200:
  *         description: Thành công
+ *       401:
+ *         description: Chưa xác thực
  */
-router.get('/post/:postId/likes', ctrl.getLikes);
+router.get('/post/:postId/likes', authenticate(), ctrl.getLikes);
 
 module.exports = router;

@@ -13,6 +13,15 @@ const options = {
         url: 'http://localhost:3000',
       },
     ],
+    components: {
+      securitySchemes: {
+        BearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          description: 'Nhập token để test: "admin-token-123" cho Admin hoặc "user-token-456" cho User.',
+        },
+      },
+    },
   },
   apis: ['./src/routes/*.js'],
 };
