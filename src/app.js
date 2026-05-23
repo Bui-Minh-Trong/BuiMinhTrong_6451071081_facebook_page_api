@@ -24,6 +24,13 @@ app.get('/', (req, res) => {
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
+  if (err.response && err.response.data) {
+    console.error('Facebook API Error Detail:', JSON.stringify(err.response.data, null, 2));
+    return res.status(err.response.status || 500).json({
+      success: false,
+      error: err.response.data.error ? err.response.data.error.message : err.response.data
+    });
+  }
   res.status(500).json({ error: err.message });
 });
 
